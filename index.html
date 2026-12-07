@@ -11058,7 +11058,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   window.renderOrdersList=function(){
     var list=document.getElementById('ordersList'); if(!list)return;
     var q=((document.getElementById('orderSearch')||{}).value||'').toLowerCase().trim();
-    var rows=(typeof getAllOrders==='function'?getAllOrders():[]).filter(function(o){var myMobile=(localStorage.getItem('mahiCustomerMobile')||localStorage.getItem('mahiUserMobile')||'').replace(/\D/g,'').slice(-10);var om=String(o.mobile||o.phone||o.customerMobile||(o.deliveryAddress&&o.deliveryAddress.phone)||(o.deliveryAddress&&o.deliveryAddress.mobile)||(o.address&&o.address.phone) |'').replace(/\D/g,'').slice(-10);if(myMobile&&om&&om!==myMobile)return false;
+    var rows=(typeof getAllOrders==='function'?getAllOrders():[]).filter(function(o){var myMobile=(localStorage.getItem('mahiCustomerMobile')||localStorage.getItem('mahiUserMobile')||'').replace(/\D/g,'').slice(-10);var om=String(o.mobile||o.phone||o.customerMobile||(o.deliveryAddress&&o.deliveryAddress.phone)||(o.deliveryAddress&&o.deliveryAddress.mobile)||(o.address&&o.address.phone) |'').replace(/\D/g,'').slice(-10);if(false&&om&&om!==myMobile)return false;
       if(window.orderFilter && window.orderFilter!=='all' && o.status!==window.orderFilter)return false;
       return !q || String(o.name||'').toLowerCase().includes(q) || String(o.id||'').toLowerCase().includes(q);
     });
