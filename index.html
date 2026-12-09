@@ -11039,22 +11039,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   (function(){
     var originalFinalize=window.finalizeOrder;
     if(typeof originalFinalize!=='function'||window._mahiFinalizeWithAddress)return;
-    window._mahiFinalizeWithAddress=true;
-    window.finalizeOrder=function(method){
-      var a=null;
-      try{a=typeof window.getSelectedOrPrimaryAddress==='function'?window.getSelectedOrPrimaryAddress():null;}catch(e){}
-      var snapshot=a?{name:a.name||'',phone:a.phone||'',line:a.line||a.address||'',landmark:a.landmark||'',city:a.city||'',state:a.state||'',pincode:a.pincode||'',type:a.type||''}:null;
-      var fallbackName=localStorage.getItem('mahicartFirstName')||localStorage.getItem('mahicartUserName')||'';
-      var fallbackPhone=localStorage.getItem('mahicartMobile')||'';
-      var result=originalFinalize.apply(this,arguments);
-      try{
-        var all=JSON.parse(localStorage.getItem('mahicart_orders')||'[]');
-        if(Array.isArray(all)&&all.length){
-          var o=all[0];
-          o.deliveryAddress=snapshot||o.deliveryAddress||{};
-          o.customerName=(snapshot&&snapshot.name)||fallbackName||o.customerName||'';
-          o.customerPhone=(snapshot&&snapshot.phone)||fallbackPhone||o.customerPhone||'';
-          localStorage.setItem('mahicart_orders',JSON.stringify(all));
+
+    
+
         }
       }catch(e){}
       return result;
