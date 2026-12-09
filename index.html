@@ -6095,23 +6095,42 @@ function getAllOrders() {
     try {
         var real = JSON.parse(localStorage.getItem('mahicart_orders') || '[]');
         if (!Array.isArray(real)) real = [];
-        var currentMobile = String(localStorage.getItem('mahicartMobile') || '').replace(/\D/g, '');
-        real.forEach(function(o) {
-            if (!o || !o.id) return;
-            var items = Array.isArray(o.items) ? o.items : [];
-            var first = items[0] || {};
-            var status = String(o.status || 'confirmed').toLowerCase();
-            if (status === 'placed') status = 'confirmed';
-            var orderMobile = String(o.customerPhone || o.phone || (o.deliveryAddress && (o.deliveryAddress.phone || o.deliveryAddress.mobile)) || '').replace(/\D/g, '');
-            // Match customer orders by the last 10 digits when both numbers exist.
-            // If this device has no saved mobile number, do not hide every paid order.
-            var current10 = currentMobile.slice(-10);
-            var order10 = orderMobile.slice(-10);
-            // Keep customer isolation when both mobile numbers are available.
-            // A verified paid order (paymentId / Paid status) must still remain visible
-            // on this device if one side has a missing mobile number.
-            if (current10 && order10 && current10 !== order10) return;
-            var paidOrder = !!(o.paymentId || String(o.paymentStatus || '').toLowerCase() === 'paid');
+        var currentAddress = null;
+try {
+    currentAddress = typeof window.getPrimaryAddress === 'function'
+        ? window.getPrimaryAddress()
+        : null;
+} catch(e) {}
+
+var currentMobile = String(
+    localStorage.getItem('mahicartMobile') ||
+    (currentAddress && (currentAddress.phone || currentAddress.mobile)) ||
+    ''
+).replace(/\D/g, '');
+
+real.forEach(function(o) {
+    if (!o || !o.id) return;
+
+    var items = Array.isArray(o.items) ? o.items : [];
+    var first = items[0] || {};
+    var status = String(o.status || 'confirmed').toLowerCase();
+
+    if (status === 'placed') status = 'confirmed';
+
+    var orderMobile = String(
+        o.customerPhone ||
+        o.phone ||
+        (o.deliveryAddress && (o.deliveryAddress.phone || o.deliveryAddress.mobile)) ||
+        (o.address && (o.address.phone || o.address.mobile)) ||
+        ''
+    ).replace(/\D/g, '');
+
+    var current10 = currentMobile.slice(-10);
+    var order10 = orderMobile.slice(-10);
+
+    // Strict customer order isolation
+    // No mobile or different mobile = do not show this order.
+    if (!current10 || !order10 || current10 !== order10) return;
             if ((!current10 || !order10) && !paidOrder) return;
             var names = items.map(function(i){ return i.name || i.title || i.productName || 'Product'; });
             var itemName = names.length > 1 ? names.join(', ') : (names[0] || 'Order');
